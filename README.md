@@ -18,6 +18,18 @@ A build prints `Waiting for worker` 80 times, then `Worker connected`, then 40 m
 
 The largest gains come from consecutive repeats. A log with a different timestamp on every line may barely shrink.
 
+## Audit the exact order of a factory scanner log
+
+A quick summary saying “one scan was rejected” loses where the rejection occurred. Removing duplicate lines by hand can also erase how many parts the scanner processed.
+
+**Worked example** — Build a sample log with 120 identical `SCAN OK` lines, one `SCAN REJECTED` line and 79 more `SCAN OK` lines. Pack it and inspect the two separate runs. The rejection belongs at line **121** of 200. Unpack the file and compare it byte for byte with your original.
+
+**What you gain** — The compact view keeps the exception easy to locate. Restoration lets a technician replay the exact sequence without relying on an AI paraphrase.
+
+**When to keep it simple** — Keep the original if every scan includes a unique timestamp. Different lines may leave little to compress.
+
+[Compare related tools](../../../genesis-suite/blob/codex/initial-release/TOOLS.md) · [Test against your current workflow](../../../genesis-suite/blob/codex/initial-release/WORKFLOWS.md)
+
 ## Just want to compress a file?
 
 1. **Download** `instant-compression.html` and open it in a modern browser. The built-in sample is ready to try.
