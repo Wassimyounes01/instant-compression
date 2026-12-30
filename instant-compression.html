@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Instant Compression · Offline log tool</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102f2a;--sub:#49635d;--line:#cbd8ce;--lime:#d0ff70;--green:#10604a;--mono:Consolas,'Liberation Mono',monospace}
+body{margin:0;color:var(--ink);background:#f5f7f0;font-family:Inter,'Segoe UI',Arial,sans-serif}
+main{max-width:1060px;padding:0 36px 36px;margin:auto}
+nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+nav{padding:26px 0 22px;border-bottom:1px solid var(--line)}
+.brand,.safe,button,.dl,.label{display:inline-flex;align-items:center;gap:10px;font-weight:650}
+.brand{letter-spacing:-.6px;font-size:19px}
+.safe{color:var(--green);font:600 13px/1.5 'Segoe UI',Arial,sans-serif}
+svg{display:block;flex-shrink:0}
+header{display:grid;grid-template-columns:1fr .9fr;align-items:center;gap:50px;margin:48px 0}
+h1{margin:0 0 16px;font-size:clamp(44px,5.7vw,68px);font-weight:690;line-height:1.01;letter-spacing:-.058em}
+p{font-size:17px;color:var(--sub);line-height:1.52;margin:0;max-width:410px}
+#drop{min-height:236px;border:1.5px dashed #78a186;background:#e8f2e5;border-radius:21px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center}
+#drop.hover{background:#d6f6af;border-color:var(--ink)}
+#drop strong{font-size:20px;letter-spacing:-.6px;margin-top:12px}
+#drop p{font-size:14px;margin:5px 0 17px}
+button,.dl{font:600 15px 'Segoe UI',Arial,sans-serif;color:white;background:var(--ink);border-radius:9px;border:0;padding:13px 20px;cursor:pointer;justify-content:center;text-decoration:none}
+button:hover{background:#205247}
+:focus-visible{outline:3px solid #268466;outline-offset:4px}
+section{color:#e8f5ec;background:#0f302a;border-radius:21px;overflow:hidden}
+.top{padding:21px 28px;border-bottom:1px solid #31534a}
+.label{color:#daede2;font-size:15px;min-width:0;overflow-wrap:anywhere}
+#badge{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:1px;border:1px solid #537267;padding:5px 9px;color:#c0dbc9;border-radius:6px;flex-shrink:0}
+#name{min-width:0;unicode-bidi:isolate}
+#clear{background:none;border:0;padding:6px;font-size:14px;color:var(--lime);white-space:nowrap}
+.metrics{display:flex;gap:42px;padding:24px 28px;align-items:center;flex-wrap:wrap}
+.metrics small,.preview-title{font:12px var(--mono);text-transform:uppercase;letter-spacing:1px;color:#a6c7b7}
+.metrics b{display:block;font-size:32px;font-variant-numeric:tabular-nums;letter-spacing:-1.3px;margin-top:4px}
+#ratio{color:var(--lime)}
+.dl{margin-left:auto;background:var(--lime);color:#12362d}
+.dl:hover{background:#e0ffa2}
+.preview{margin:0 28px 22px;border-radius:12px;padding:18px 20px;background:#08241f}
+pre{overflow:auto;margin:11px 0 0;font:14px/1.65 var(--mono);max-height:176px;color:#edf7e9;white-space:pre;tab-size:4}
+#message{color:#bedbcd;padding:0 28px 23px;font-size:14px;line-height:1.5}
+#message.problem{color:#ffdda8;padding-top:22px}
+footer{margin:20px 2px;color:var(--sub);line-height:1.55;font-size:13px}
+footer span:last-child{white-space:nowrap;font-family:var(--mono)}
+[hidden]{display:none!important}
+@media(max-width:790px){
+header{grid-template-columns:1fr;margin:32px 0;gap:25px}h1{max-width:540px}h1 br{display:none}p{max-width:540px}
+main{padding:0 20px 20px}.metrics{gap:22px;padding:19px}.metrics b{font-size:25px}.dl{margin:0;width:100%}
+.preview{margin:0 16px 18px;padding:14px}.top{padding:16px}.brand{font-size:17px}#drop{min-height:198px}
+#message{padding:0 18px 20px}.safe{font-size:12px}.safe svg{display:none}footer{align-items:flex-start}
+}
+@media(max-width:470px){h1{font-size:41px}.metrics{gap:14px;justify-content:space-between}.metrics b{font-size:21px}.metrics small{font-size:10px}.brand{font-size:15px;gap:6px}.label{flex-wrap:wrap;gap:5px}.safe{font-size:11px}nav{gap:6px}pre{font-size:12px}footer span:last-child{display:none}}
+</style>
+</head>
+<body>
+<main>
+<nav>
+<div class="brand"><svg aria-hidden="true" width="33" height="33" viewBox="0 0 36 36"><rect width="36" height="36" fill="#10352d" rx="10"/><path d="M8 8h20l-6 6h-8zM8 28h20l-6-6h-8z" fill="#cfff75"/><path d="M12 18h12" stroke="white" stroke-width="2.5"/></svg> Instant Compression</div>
+<div class="safe"><svg aria-hidden="true" width="16" height="17" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="7" width="12" height="9" rx="2"/><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2"/></svg>Offline · No uploads</div>
+</nav>
+<header>
+<div><h1>Fold repeats.<br> Keep every line.</h1><p>Compress a repetitive text log or restore a packed file. Your original stays on this device, untouched.</p></div>
+<div id="drop">
+<svg aria-hidden="true" width="68" height="50" viewBox="0 0 68 50" stroke="#143e31" stroke-width="2" stroke-linejoin="round"><path fill="#fff" d="M6 4h40l15 12v28H6z"/><path fill="#caff70" d="M6 17h56v28H6z"/><path d="M19 11h21M25 30h18M34 22v16" stroke-width="2.6"/></svg>
+<strong>Drop one file here</strong>
+<p>UTF-8 log or .iclog · Up to 1 MiB</p>
+<input type="file" id="file" hidden>
+<button id="pick" type="button">Choose a file <span aria-hidden="true">↗</span></button>
+</div>
+</header>
+<section aria-label="File results">
+<div class="top row"><div class="label"><span id="badge">Sample</span><span id="name">inspection.log</span></div><button id="clear" type="button" hidden>Reset to sample</button></div>
+<div class="metrics" id="metrics" hidden>
+<div><small>Original</small><b id="raw"></b></div>
+<div><small>Packed</small><b id="packed"></b></div>
+<div><small>Saved</small><b id="ratio"></b></div>
+<a id="save" class="dl">Save file</a>
+</div>
+<div class="preview" id="preview" hidden><div class="preview-title" id="caption"></div><pre id="lines"></pre></div>
+<div id="message" role="status" aria-live="polite">Checking the built-in sample…</div>
+</section>
+<footer><span>Works best with four or more identical lines in a row. A checksum verifies each restoration.</span><span>ICLOG / 1.0</span></footer>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const enc = new TextEncoder();
+const dec = new TextDecoder("utf-8",{fatal:true,ignoreBOM:true});
+const MAX = 1048576, MAX_LINES = 16384;
+const bytes = text => enc.encode(text).length;
+const check = (ok, msg) => { if(!ok) throw new Error(msg); };
+const nonblank = line => /[^\p{White_Space}]/u.test(line);
+function split(text) {
+  check(!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u2028\u2029]|\r(?!\n)/.test(text), "Unsupported control characters. Use plain text with LF or CRLF endings.");
+  const parts = [];
+  for (let start=0; start<text.length;) {
+    check(parts.length<MAX_LINES, "This tool supports up to 16,384 lines.");
+    const end=text.indexOf("\n",start);
+    const next=end<0 ? text.length : end+1;
+    parts.push(text.slice(start,next));
+    start=next;
+  }
+  return parts;
+}
+function fold(text) {
+  check(!text.includes("[[repeat") && !text.startsWith("ICLOG/1 "), "This input already contains reserved markers.");
+  const lines = split(text), output = [];
+  for(let i=0; i<lines.length;) {
+    const line = lines[i];
+    let next = i+1;
+    while(next<lines.length && lines[next]===line) next++;
+    const n = next-i, marked = "[[repeat "+n+"]] "+line;
+    output.push(n>=4 && nonblank(line) && line.endsWith("\n") && bytes(marked)<bytes(line)*n ? marked : line.repeat(n));
+    i=next;
+  }
+  return output.join("");
+}
+function restore(body) {
+  let size=0, count=0;
+  const result=[];
+  for (let line of split(body)) {
+    let n=1;
+    if(line.includes("[[repeat")) {
+      const m=/^\[\[repeat ([1-9][0-9]{0,4})\]\] ([^\r\n]+\r?\n)$/.exec(line);
+      check(m && m[0]===line && Number(m[1])>=4 && !m[2].includes("[[repeat") && nonblank(m[2]), "Invalid repeat marker.");
+      n=Number(m[1]); line=m[2];
+    }
+    size+=bytes(line)*n; count+=n;
+    check(size<=MAX && count<=MAX_LINES,"Restored content exceeds the size limit.");
+    result.push(line.repeat(n));
+  }
+  return result.join("");
+}
+async function digest(source) {
+  check(window.crypto && crypto.subtle, "Open this download in a browser that supports local file checksums.");
+  const sum = await crypto.subtle.digest("SHA-256",enc.encode(source));
+  return Array.from(new Uint8Array(sum),v=>v.toString(16).padStart(2,"0")).join("");
+}
+async function convert(input, unpack) {
+  let text,body,record;
+  if (unpack) {
+    const head=/^ICLOG\/1 ([1-9][0-9]{0,6}) ([0-9a-f]{64})\n/.exec(input);
+    check(head && Number(head[1])<=MAX && Number(head[1])>bytes(input), "Invalid ICLOG/1 header or size.");
+    body=input.slice(head[0].length);
+    text=restore(body);
+    check(bytes(text)===Number(head[1]) && await digest(text)===head[2] && fold(text)===body, "The file failed verification. No output was created.");
+    record=input;
+  } else {
+    text=input; body=fold(text);
+    record="ICLOG/1 "+bytes(text)+" "+await digest(text)+"\n"+body;
+    check(bytes(record)<bytes(text),"No space saved after the header. Keep your original file.");
+    check(restore(body)===text, "The restoration check failed.");
+  }
+  return {text, body, record};
+}
+let active=0, link=null;
+async function show(file) {
+  const job=++active;
+  if(link) URL.revokeObjectURL(link);
+  link=null;
+  el("save").removeAttribute("href");
+  el("name").textContent=file ? file.name : "inspection.log";
+  el("clear").hidden=!file;
+  el("badge").textContent=file ? "Checking" : "Sample";
+  el("metrics").hidden=el("preview").hidden=true;
+  el("lines").textContent="";
+  el("message").className="";
+  el("message").textContent="Checking the file…";
+  try {
+    if(file) check(file.size>0 && file.size<=MAX, "Choose a nonempty file up to 1 MiB.");
+    const ok="Inspection complete. No change to the manifest.\n";
+    const input=file ? dec.decode(await file.arrayBuffer()) : ok.repeat(240)+"Crate 42 needs a label.\n"+ok.repeat(200);
+    const unpack=input.startsWith("ICLOG/1 ") || Boolean(file && /\.iclog$/i.test(file.name));
+    const {text,body,record}=await convert(input,unpack);
+    if(job!==active) return;
+    const raw=bytes(text), packed=bytes(record);
+    el("raw").textContent=raw.toLocaleString("en-US")+" B";
+    el("packed").textContent=packed.toLocaleString("en-US")+" B";
+    el("ratio").textContent=((1-packed/raw)*100).toFixed(1)+"%";
+    el("badge").textContent= !file ? "Sample" : unpack ? "Restored" : "Compressed";
+    const display=unpack ? text : body;
+    el("caption").textContent=(unpack ? "Original" : "Packed")+" preview"+(display.length>4000 ? " · excerpt" : "");
+    el("lines").textContent=display.slice(0,4000);
+    const output=enc.encode(unpack ? text : record);
+    link=URL.createObjectURL(new Blob([output],{type:"application/octet-stream"}));
+    el("save").href=link;
+    el("save").download=unpack ? "restored.log" : "compressed.iclog";
+    el("save").textContent=unpack ? "Save restored log ↓" : "Save .iclog ↓";
+    el("metrics").hidden=el("preview").hidden=false;
+    el("message").textContent=unpack ? "Verified length and checksum. The original bytes are ready to save." : "Verified byte for byte. Open the saved .iclog here to restore it.";
+  } catch(error) {
+    if(job!==active) return;
+    el("badge").textContent="No output";
+    el("message").className="problem";
+    el("message").textContent=error instanceof TypeError ? "Choose a valid UTF-8 file." : error.message;
+  }
+}
+el("pick").onclick=()=>el("file").click();
+el("file").onchange=event=>{const f=event.target.files[0];event.target.value="";if(f)show(f);};
+el("clear").onclick=()=>show(null);
+for(const event of ["dragover","drop"]) window.addEventListener(event,e=>e.preventDefault());
+el("drop").ondragover=()=>el("drop").classList.add("hover");
+el("drop").ondragleave=()=>el("drop").classList.remove("hover");
+el("drop").ondrop=e=>{
+  el("drop").classList.remove("hover");
+  if(e.dataTransfer.files.length===1) show(e.dataTransfer.files[0]);
+  else {el("message").textContent="Drop one file at a time. The current result has not changed.";}
+};
+show(null);
+</script>
+</body>
+</html>

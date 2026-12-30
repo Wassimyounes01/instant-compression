@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="385" viewBox="0 0 1400 385" role="img" aria-labelledby="title desc">
+  <title id="title">Instant Compression</title>
+  <desc id="desc">Repeated log lines form a compact stack while a single orange exception keeps its place.</desc>
+  <defs>
+    <pattern id="dots" width="27" height="27" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#86c0a9" opacity=".25"/>
+    </pattern>
+    <linearGradient id="bg" x2="1" y2=".6">
+      <stop stop-color="#0b2b25"/><stop offset="1" stop-color="#144639"/>
+    </linearGradient>
+    <g id="sheet" stroke="#082b22" stroke-width="3" stroke-linejoin="round">
+      <path d="M-147 0 0 48 147 0V11L0 59-147 11Z" fill="currentColor"/>
+      <path d="M0 48 147 0V11L0 59Z" fill="#102f29" opacity=".28"/>
+      <path d="M-147 0 0-48 147 0 0 48Z" fill="currentColor"/>
+    </g>
+  </defs>
+  <rect width="1400" height="385" fill="url(#bg)" rx="24"/>
+  <rect x="873" y="5" width="515" height="374" fill="url(#dots)" rx="24"/>
+  <g font-family="Arial,Helvetica,sans-serif">
+    <g transform="translate(70 61)">
+      <path fill="#ccfa79" d="M0 0H38L27 11H11ZM0 38H38L27 27H11Z"/>
+      <path stroke="#fff" stroke-width="4" d="M8 19H30"/>
+    </g>
+    <text x="130" y="87" font-size="20" font-weight="700" fill="#d0ff78" letter-spacing="3.6">OFFLINE LOG TOOL</text>
+    <text x="65" y="194" font-size="81" fill="#f7faee" font-weight="700" letter-spacing="-3.8">Instant Compression</text>
+    <text x="70" y="254" fill="#d2e8db" font-size="36" letter-spacing="-.9">Fold repeats. Keep every line.</text>
+    <g font-size="17" font-weight="700" letter-spacing="2.6" fill="#b8d7c8">
+      <text x="71" y="329">BROWSER</text><circle cx="218" cy="323" r="4" fill="#d0ff78"/>
+      <text x="248" y="329">PYTHON</text><circle cx="374" cy="323" r="4" fill="#d0ff78"/>
+      <text x="404" y="329">HERMES AGENT</text>
+    </g>
+  </g>
+  <g transform="translate(1126 188)">
+    <path d="M-177 4 0 65 177 4V98L0 158-177 98Z" fill="#092720" opacity=".4"/>
+    <g stroke="#83bb9c" stroke-width="2" stroke-dasharray="4 6">
+      <path d="M-147-100v193M147-100v193M0-142v288"/>
+    </g>
+    <use href="#sheet" y="86" color="#6ea98d"/>
+    <use href="#sheet" y="71" color="#80b994"/>
+    <use href="#sheet" y="56" color="#98d9a1"/>
+    <use href="#sheet" y="41" color="#beee8a"/>
+    <use href="#sheet" y="0" color="#ffab69"/>
+    <use href="#sheet" y="-53" color="#7bb48d"/>
+    <use href="#sheet" y="-68" color="#9bd499"/>
+    <use href="#sheet" y="-83" color="#b6e889"/>
+    <use href="#sheet" y="-98" color="#d4ff7a"/>
+    <g stroke="#174739" stroke-width="6" stroke-linecap="round">
+      <path d="M-74-101 10-128M-49-93 35-120M-24-85 37-105"/>
+    </g>
+    <path d="M-202-89v53m-14-15 14 15 14-15M-202 85V32m-14 15 14-15 14 15M202-89v53m-14-15 14 15 14-15M202 85V32m-14 15 14-15 14 15" fill="none" stroke="#d2ff78" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
