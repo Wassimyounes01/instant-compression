@@ -6,6 +6,18 @@
 
 **[Download the offline browser app](../../releases/download/v1.0.0/instant-compression.html)** · [Python command-line app](../../releases/download/v1.0.0/instant-compression.pyz) · [Full source ZIP](../../releases/download/v1.0.0/instant-compression-1.0.0.zip)
 
+## Where is the one line that changed?
+
+A build prints `Waiting for worker` 80 times, then `Worker connected`, then 40 more waiting lines. The folded body has three entries. The two counts stay on opposite sides of the event, so you can still tell when it happened.
+
+- **Debug a failed job** — Scan past routine messages to the first change. Restore the original log if a developer needs the exact sequence.
+- **Shorten AI tool output** — Use the optional [Hermes integration](docs/hermes.md) for repetitive numbered output. Check how much the tool result shrinks before estimating savings for a whole conversation.
+
+> [!TIP]
+> Open the offline app and try the built-in sample. Save the `.iclog`, drop it back into the page and compare the restored file with the original.
+
+The largest gains come from consecutive repeats. A log with a different timestamp on every line may barely shrink.
+
 ## Just want to compress a file?
 
 1. **Download** `instant-compression.html` and open it in a modern browser. The built-in sample is ready to try.
